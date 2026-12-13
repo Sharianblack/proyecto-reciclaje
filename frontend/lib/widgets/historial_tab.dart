@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../theme/app_theme.dart';
 
 class HistorialTab extends StatelessWidget {
   final List<dynamic>? entregas;
@@ -16,10 +17,282 @@ class HistorialTab extends StatelessWidget {
   });
 
   void _copiarCodigo(BuildContext context, String codigo) {
-    if (codigo.isEmpty) return;
     Clipboard.setData(ClipboardData(text: codigo));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Código copiado: $codigo')),
+    );
+  }
+
+  Widget _construirCabeceraSeccion({
+    required IconData icon,
+    required String titulo,
+    required int cantidad,
+    required Color accentColor,
+  }) {
+    return Row(
+      children: [
+        Icon(icon, color: accentColor, size: 19),
+        const SizedBox(width: 8),
+        Text(
+          titulo,
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+            color: EcoTheme.textPrimary,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(
+            color: accentColor.withOpacity(0.14),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: accentColor.withOpacity(0.35)),
+          ),
+          child: Text(
+            '$cantidad',
+            style: TextStyle(
+              color: accentColor,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _construirTarjetaEntrega(BuildContext context, dynamic e) {
+    final item = e is Map ? e : <String, dynamic>{};
+    final material = (item['tipo_material'] ?? 'Material').toString();
+    final peso = (item['peso_kg'] ?? 0).toString();
+    final punto = (item['punto_acopio'] ?? 'Punto de acopio').toString();
+    final codigoQr = (item['codigo_qr_seguro'] ?? '').toString();
+    final puntos = (item['puntos_ganados'] ?? 0).toString();
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: EcoTheme.panelDecoration(),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => _copiarCodigo(context, codigoQr),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: EcoTheme.emeraldSoftBg,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: EcoTheme.emeraldPrimary.withOpacity(0.35),
+                ),
+              ),
+              child: const Icon(
+                Icons.recycling_rounded,
+                color: EcoTheme.emeraldBright,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '$material ($peso kg)',
+                    style: const TextStyle(
+                      color: EcoTheme.textPrimary,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    punto,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: EcoTheme.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                  if (codigoQr.isNotEmpty) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      codigoQr,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: EcoTheme.textMuted,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: EcoTheme.pointsBadgeDecoration(soft: true),
+              child: Text(
+                '+$puntos pts',
+                style: const TextStyle(
+                  color: EcoTheme.emeraldBright,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              tooltip: 'Copiar código QR',
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(
+                Icons.copy_rounded,
+                size: 18,
+                color: EcoTheme.textSecondary,
+              ),
+              onPressed: () => _copiarCodigo(context, codigoQr),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _construirTarjetaCanje(BuildContext context, dynamic c) {
+    final item = c is Map ? c : <String, dynamic>{};
+    final recompensa = (item['recompensa_ofrecida'] ?? 'Recompensa').toString();
+    final negocio = (item['nombre_negocio'] ?? 'Local').toString();
+    final codigoCupon = (item['codigo_cupon'] ?? '').toString();
+    final estado = (item['estado'] ?? 'ACTIVO').toString();
+    final bool usado = estado.toUpperCase() == 'USADO';
+    final puntosGastados = (item['puntos_gastados'] ?? 0).toString();
+    final Color estadoColor = usado ? EcoTheme.textMuted : Colors.amber;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: EcoTheme.panelDecoration(),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => _copiarCodigo(context, codigoCupon),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: estadoColor.withOpacity(0.12),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: estadoColor.withOpacity(0.35)),
+              ),
+              child: Icon(
+                Icons.card_giftcard_rounded,
+                color: estadoColor,
+                size: 22,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    recompensa,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: EcoTheme.textPrimary,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    negocio,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: EcoTheme.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: estadoColor.withOpacity(0.14),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          estado,
+                          style: TextStyle(
+                            color: estadoColor,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      if (codigoCupon.isNotEmpty)
+                        Text(
+                          codigoCupon,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: EcoTheme.textMuted,
+                            fontSize: 11,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF87171).withOpacity(0.14),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: const Color(0xFFF87171).withOpacity(0.35),
+                ),
+              ),
+              child: Text(
+                '-$puntosGastados pts',
+                style: const TextStyle(
+                  color: Color(0xFFF87171),
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              tooltip: 'Copiar código de cupón',
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(
+                Icons.copy_rounded,
+                size: 18,
+                color: EcoTheme.textSecondary,
+              ),
+              onPressed: () => _copiarCodigo(context, codigoCupon),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -29,124 +302,95 @@ class HistorialTab extends StatelessWidget {
     final listaCanjes = canjes ?? const <dynamic>[];
 
     if (cargando) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(
+        child: CircularProgressIndicator(color: EcoTheme.emeraldPrimary),
+      );
     }
 
     if (listaEntregas.isEmpty && listaCanjes.isEmpty) {
       return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Aún no tienes movimientos registrados.', style: TextStyle(color: Colors.white70)),
-            const SizedBox(height: 10),
-            TextButton.icon(
-              onPressed: onRefrescar,
-              icon: const Icon(Icons.refresh, color: Color(0xFF4ADE80)),
-              label: const Text('Actualizar', style: TextStyle(color: Color(0xFF4ADE80))),
-            ),
-          ],
+        child: Container(
+          margin: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(22),
+          decoration: EcoTheme.panelDecoration(),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.history_toggle_off_rounded,
+                color: EcoTheme.emeraldBright,
+                size: 36,
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                'Aún no tienes movimientos registrados.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: EcoTheme.textSecondary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextButton.icon(
+                onPressed: onRefrescar,
+                icon: const Icon(Icons.refresh, color: EcoTheme.emeraldBright),
+                label: const Text(
+                  'Actualizar',
+                  style: TextStyle(
+                    color: EcoTheme.emeraldBright,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }
 
-    return RefreshIndicator(
-      onRefresh: () async => onRefrescar(),
-      child: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        children: [
-          if (listaEntregas.isNotEmpty) ...[
-            const Text(
-              'Entregas de reciclaje',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF4ADE80)),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double horizontalPad = constraints.maxWidth >= 600 ? 24 : 16;
+
+        return RefreshIndicator(
+          color: EcoTheme.emeraldPrimary,
+          backgroundColor: EcoTheme.surfaceDark,
+          onRefresh: () async => onRefrescar(),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 880),
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(horizontalPad, 6, horizontalPad, 24),
+                children: [
+                  if (listaEntregas.isNotEmpty) ...[
+                    _construirCabeceraSeccion(
+                      icon: Icons.recycling_rounded,
+                      titulo: 'Entregas de reciclaje',
+                      cantidad: listaEntregas.length,
+                      accentColor: EcoTheme.emeraldBright,
+                    ),
+                    const SizedBox(height: 10),
+                    ...listaEntregas.map((e) => _construirTarjetaEntrega(context, e)),
+                    const SizedBox(height: 14),
+                  ],
+                  if (listaCanjes.isNotEmpty) ...[
+                    _construirCabeceraSeccion(
+                      icon: Icons.card_giftcard_rounded,
+                      titulo: 'Canjes en negocios locales',
+                      cantidad: listaCanjes.length,
+                      accentColor: Colors.amber,
+                    ),
+                    const SizedBox(height: 10),
+                    ...listaCanjes.map((c) => _construirTarjetaCanje(context, c)),
+                  ],
+                  const SizedBox(height: 12),
+                ],
+              ),
             ),
-            const SizedBox(height: 8),
-            ...listaEntregas.map((e) {
-              final item = e is Map ? e : <String, dynamic>{};
-              final codigoQr = (item['codigo_qr_seguro'] ?? '').toString();
-              return Card(
-                color: const Color(0xFF1E1E1E),
-                margin: const EdgeInsets.only(bottom: 10),
-                child: ListTile(
-                  onTap: () => _copiarCodigo(context, codigoQr),
-                  leading: const Icon(Icons.recycling, color: Color(0xFF4ADE80)),
-                  title: Text(
-                    '${item['tipo_material'] ?? 'Material'} (${item['peso_kg'] ?? 0} kg)',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text(
-                    '${item['punto_acopio'] ?? 'Punto de acopio'} • $codigoQr',
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '+${item['puntos_ganados'] ?? 0} pts',
-                        style: const TextStyle(color: Color(0xFF4ADE80), fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(width: 6),
-                      IconButton(
-                        tooltip: 'Copiar código QR',
-                        icon: const Icon(Icons.copy, size: 18, color: Colors.white70),
-                        onPressed: () => _copiarCodigo(context, codigoQr),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }),
-            const SizedBox(height: 12),
-          ],
-          if (listaCanjes.isNotEmpty) ...[
-            const Text(
-              'Canjes en negocios locales',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.amber),
-            ),
-            const SizedBox(height: 8),
-            ...listaCanjes.map((c) {
-              final item = c is Map ? c : <String, dynamic>{};
-              final estado = (item['estado'] ?? 'ACTIVO').toString();
-              final usado = estado == 'USADO';
-              final codigoCupon = (item['codigo_cupon'] ?? '').toString();
-              return Card(
-                color: const Color(0xFF1E1E1E),
-                margin: const EdgeInsets.only(bottom: 10),
-                child: ListTile(
-                  onTap: () => _copiarCodigo(context, codigoCupon),
-                  leading: Icon(
-                    Icons.card_giftcard,
-                    color: usado ? Colors.grey : Colors.amber,
-                  ),
-                  title: Text(
-                    item['recompensa_ofrecida'] ?? 'Recompensa',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                  subtitle: Text(
-                    '${item['nombre_negocio'] ?? 'Local'} • $codigoCupon • Estado: $estado',
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '-${item['puntos_gastados'] ?? 0} pts',
-                        style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(width: 6),
-                      IconButton(
-                        tooltip: 'Copiar código de cupón',
-                        icon: const Icon(Icons.copy, size: 18, color: Colors.white70),
-                        onPressed: () => _copiarCodigo(context, codigoCupon),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }),
-          ],
-          const SizedBox(height: 16),
-        ],
-      ),
+          ),
+        );
+      },
     );
   }
 }

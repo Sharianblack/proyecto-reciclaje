@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../theme/app_theme.dart';
 
 class CanjearTab extends StatelessWidget {
   final int idCiudadano;
@@ -38,11 +39,20 @@ class CanjearTab extends StatelessWidget {
         }
         onPuntosActualizados();
         if (context.mounted) {
-          mostrarModalCupon(context, data['mensaje'] ?? 'Canje exitoso', codigo, bytes);
+          mostrarModalCupon(
+            context,
+            (data['mensaje'] ?? 'Canje exitoso').toString(),
+            codigo,
+            bytes,
+          );
         }
       } else if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(data['error'] ?? 'No se pudo realizar el canje')),
+          SnackBar(
+            content: Text(
+              (data['error'] ?? 'No se pudo realizar el canje').toString(),
+            ),
+          ),
         );
       }
     } catch (e) {
@@ -54,39 +64,177 @@ class CanjearTab extends StatelessWidget {
     }
   }
 
-  void mostrarModalCupon(BuildContext context, String mensaje, String codigo, Uint8List? imagenBytes) {
+  void mostrarModalCupon(
+    BuildContext context,
+    String mensaje,
+    String codigo,
+    Uint8List? imagenBytes,
+  ) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1E1E1E),
+        backgroundColor: EcoTheme.surfaceDark,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: EcoTheme.borderDark),
+        ),
         title: const Text(
           '¡Cupón Generado!',
-          style: TextStyle(color: Color(0xFF4ADE80)),
+          style: TextStyle(
+            color: EcoTheme.emeraldBright,
+            fontWeight: FontWeight.w800,
+          ),
           textAlign: TextAlign.center,
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(mensaje, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            if (imagenBytes != null)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: Image.memory(imagenBytes, width: 180, height: 180, fit: BoxFit.contain),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                mensaje,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: EcoTheme.textPrimary,
+                  fontSize: 13.5,
+                ),
               ),
-            const SizedBox(height: 8),
-            SelectableText(
-              codigo,
-              style: const TextStyle(fontSize: 12, color: Color(0xFF4ADE80), fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 4),
-            const Text('Presenta este código en el negocio local.', style: TextStyle(fontSize: 12, color: Colors.grey)),
-          ],
+              const SizedBox(height: 14),
+              if (imagenBytes != null)
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.memory(
+                      imagenBytes,
+                      width: 175,
+                      height: 175,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: EcoTheme.pointsBadgeDecoration(soft: true),
+                child: SelectableText(
+                  codigo,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: EcoTheme.emeraldBright,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Presenta este código en el negocio local.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: EcoTheme.textSecondary),
+              ),
+            ],
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Listo', style: TextStyle(color: Color(0xFF4ADE80))),
+            child: const Text(
+              'Listo',
+              style: TextStyle(
+                color: EcoTheme.emeraldBright,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _construirTarjetaRecompensa(BuildContext context, dynamic item) {
+    final int costo = int.tryParse((item['costo_en_puntos'] ?? 0).toString()) ?? 0;
+    final String premio = (item['recompensa_ofrecida'] ?? '').toString();
+    final String negocio = (item['nombre_negocio'] ?? '').toString();
+    final idNegocio = item['id_negocio'];
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: EcoTheme.panelDecoration(),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: EcoTheme.emeraldSoftBg,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: EcoTheme.emeraldPrimary.withOpacity(0.35),
+              ),
+            ),
+            child: const Icon(
+              Icons.storefront_rounded,
+              color: EcoTheme.emeraldBright,
+              size: 24,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  premio,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: EcoTheme.textPrimary,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  negocio,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: EcoTheme.textSecondary,
+                    fontSize: 12.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            onPressed: idNegocio == null
+                ? null
+                : () => canjearPremio(
+                      context,
+                      idNegocio is int
+                          ? idNegocio
+                          : int.parse(idNegocio.toString()),
+                    ),
+            child: Text(
+              '$costo pts',
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                fontSize: 13,
+              ),
+            ),
           ),
         ],
       ),
@@ -95,34 +243,65 @@ class CanjearTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (cargando) return const Center(child: CircularProgressIndicator());
-    if (recompensas.isEmpty) return const Center(child: Text('No hay recompensas disponibles'));
+    if (cargando) {
+      return const Center(
+        child: CircularProgressIndicator(color: EcoTheme.emeraldPrimary),
+      );
+    }
+    if (recompensas.isEmpty) {
+      return const Center(
+        child: Text(
+          'No hay recompensas disponibles',
+          style: TextStyle(color: EcoTheme.textSecondary),
+        ),
+      );
+    }
 
-    return ListView.builder(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      itemCount: recompensas.length,
-      itemBuilder: (context, index) {
-        final item = recompensas[index];
-        final int costo = item['costo_en_puntos'] ?? 0;
-        final bool alcanza = saldoPuntos >= costo;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double maxWidth = constraints.maxWidth;
+        final bool usarGrid = maxWidth >= 700;
+        final double horizontalPad = maxWidth >= 600 ? 24 : 16;
 
-        return Card(
-          color: const Color(0xFF1E1E1E),
-          margin: const EdgeInsets.only(bottom: 12),
-          child: ListTile(
-            title: Text(
-              item['recompensa_ofrecida'] ?? '',
-              style: const TextStyle(color: Color(0xFF4ADE80), fontWeight: FontWeight.bold),
-            ),
-            subtitle: Text(item['nombre_negocio'] ?? ''),
-            trailing: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: alcanza ? const Color(0xFF28A745) : Colors.grey[800],
-                foregroundColor: Colors.white,
-              ),
-              onPressed: alcanza ? () => canjearPremio(context, item['id_negocio']) : null,
-              child: Text('$costo pts'),
-            ),
+        return Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 960),
+            child: usarGrid
+                ? GridView.builder(
+                    padding: EdgeInsets.fromLTRB(
+                      horizontalPad,
+                      6,
+                      horizontalPad,
+                      24,
+                    ),
+                    itemCount: recompensas.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 3.1,
+                    ),
+                    itemBuilder: (context, index) => _construirTarjetaRecompensa(
+                      context,
+                      recompensas[index],
+                    ),
+                  )
+                : ListView.separated(
+                    padding: EdgeInsets.fromLTRB(
+                      horizontalPad,
+                      6,
+                      horizontalPad,
+                      24,
+                    ),
+                    itemCount: recompensas.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) => _construirTarjetaRecompensa(
+                      context,
+                      recompensas[index],
+                    ),
+                  ),
           ),
         );
       },

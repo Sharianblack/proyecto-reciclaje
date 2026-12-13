@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
+import '../theme/app_theme.dart';
 import '../widgets/reciclar_tab.dart';
 import '../widgets/canjear_tab.dart';
 import '../widgets/validar_tab.dart';
@@ -51,12 +52,20 @@ class _HomeScreenState extends State<HomeScreen> {
     cargarDatosServidor();
   }
 
+  @override
+  void dispose() {
+    codigoValidarCtrl.dispose();
+    super.dispose();
+  }
+
   Future<void> cargarDatosServidor() async {
     setState(() => cargando = true);
     try {
       final dataUser = await ApiService.obtenerCiudadano(widget.idCiudadano);
       final dataPremios = await ApiService.obtenerRecompensas();
       final dataHistorial = await ApiService.obtenerHistorial(widget.idCiudadano);
+
+      if (!mounted) return;
 
       if (dataUser != null) {
         setState(() {
@@ -72,7 +81,9 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Error al sincronizar con el servidor')),
+        const SnackBar(
+          content: Text('Error al sincronizar con el servidor'),
+        ),
       );
     } finally {
       if (mounted) setState(() => cargando = false);
@@ -83,6 +94,85 @@ class _HomeScreenState extends State<HomeScreen> {
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => const AuthScreen()),
+    );
+  }
+
+  Widget _construirTarjetaPrincipal(bool pantallaAncha) {
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.fromLTRB(
+        pantallaAncha ? 24 : 16,
+        10,
+        pantallaAncha ? 24 : 16,
+        8,
+      ),
+      padding: EdgeInsets.all(pantallaAncha ? 24 : 20),
+      decoration: EcoTheme.heroCardDecoration(),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.28),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    esAcopio ? 'CENTRO DE ACOPIO' : 'TUS ECO-PUNTOS',
+                    style: const TextStyle(
+                      color: Color(0xFFD1FAE5),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.9,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  esAcopio ? 'Modo Auditoría' : '$saldoPuntos pts',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: pantallaAncha ? 36 : 32,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.6,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  esAcopio
+                      ? 'Operador: $nombreUsuario'
+                      : '$nombreUsuario • $emailUsuario',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFFECFDF5),
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.black.withOpacity(0.24),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withOpacity(0.18)),
+            ),
+            child: Icon(
+              esAcopio ? Icons.warehouse_rounded : Icons.eco_rounded,
+              color: Colors.white,
+              size: pantallaAncha ? 42 : 36,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -118,80 +208,121 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final List<BottomNavigationBarItem> itemsBarra = esAcopio
         ? const [
-            BottomNavigationBarItem(icon: Icon(Icons.scale), label: 'Registrar Entrega'),
-            BottomNavigationBarItem(icon: Icon(Icons.verified_user), label: 'Validar QR'),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.scale),
+              label: 'Registrar Entrega',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.verified_user),
+              label: 'Validar QR',
+            ),
           ]
         : const [
-            BottomNavigationBarItem(icon: Icon(Icons.card_giftcard), label: 'Canjear'),
-            BottomNavigationBarItem(icon: Icon(Icons.verified_user), label: 'Validar QR'),
-            BottomNavigationBarItem(icon: Icon(Icons.history), label: 'Historial'),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.card_giftcard),
+              label: 'Canjear',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.verified_user),
+              label: 'Validar QR',
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.history),
+              label: 'Historial',
+            ),
           ];
 
     final int indiceSeguro = indiceActual >= vistas.length ? 0 : indiceActual;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text('Eco-Puntos • ${esAcopio ? 'Centro de Acopio' : 'Ciudadano'}'),
-        backgroundColor: const Color(0xFF1E1E1E),
-        actions: [
-          IconButton(
-            tooltip: 'Actualizar datos',
-            icon: const Icon(Icons.refresh),
-            onPressed: cargarDatosServidor,
-          ),
-          IconButton(
-            tooltip: 'Cerrar sesión',
-            icon: const Icon(Icons.logout, color: Colors.redAccent),
-            onPressed: cerrarSesion,
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.all(16),
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: esAcopio
-                    ? const [Color(0xFF1A2A3A), Color(0xFF2563EB)]
-                    : const [Color(0xFF1E3C2F), Color(0xFF28A745)],
-              ),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: Column(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bool pantallaAncha = constraints.maxWidth >= 640;
+
+        return Scaffold(
+          backgroundColor: EcoTheme.bgDark,
+          appBar: AppBar(
+            backgroundColor: EcoTheme.bgDark,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            title: Row(
               children: [
-                Text(
-                  esAcopio ? 'Operador: $nombreUsuario' : 'Hola, $nombreUsuario',
-                  style: const TextStyle(fontSize: 15),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  esAcopio ? 'Modo Auditoría Activo' : '$saldoPuntos pts',
-                  style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
-                ),
-                Text(
-                  esAcopio
-                      ? 'Registro verificado de entregas por ciudadano'
-                      : 'Eco-Puntos acumulados ($emailUsuario)',
-                  style: const TextStyle(fontSize: 12, color: Colors.white70),
+                const Icon(Icons.eco, color: EcoTheme.emeraldPrimary, size: 22),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    'Eco-Puntos • ${esAcopio ? 'Acopio' : 'Ciudadano'}',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: EcoTheme.textPrimary,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
                 ),
               ],
             ),
+            actions: [
+              IconButton(
+                tooltip: 'Actualizar datos',
+                icon: cargando
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: EcoTheme.emeraldPrimary,
+                        ),
+                      )
+                    : const Icon(Icons.refresh, color: Color(0xFFD1D5DB)),
+                onPressed: cargando ? null : cargarDatosServidor,
+              ),
+              IconButton(
+                tooltip: 'Cerrar sesión',
+                icon: const Icon(Icons.logout, color: Color(0xFFF87171)),
+                onPressed: cerrarSesion,
+              ),
+            ],
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(1),
+              child: Container(height: 1, color: EcoTheme.borderDark),
+            ),
           ),
-          Expanded(child: vistas[indiceSeguro]),
-        ],
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        currentIndex: indiceSeguro,
-        backgroundColor: const Color(0xFF1E1E1E),
-        selectedItemColor: const Color(0xFF4ADE80),
-        unselectedItemColor: Colors.white60,
-        onTap: (index) => setState(() => indiceActual = index),
-        items: itemsBarra,
-      ),
+          body: Column(
+            children: [
+              Align(
+                alignment: Alignment.topCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 960),
+                  child: _construirTarjetaPrincipal(pantallaAncha),
+                ),
+              ),
+              Expanded(child: vistas[indiceSeguro]),
+            ],
+          ),
+          bottomNavigationBar: Container(
+            decoration: const BoxDecoration(
+              border: Border(top: BorderSide(color: EcoTheme.borderDark, width: 1)),
+            ),
+            child: BottomNavigationBar(
+              type: BottomNavigationBarType.fixed,
+              currentIndex: indiceSeguro,
+              backgroundColor: EcoTheme.surfaceDark,
+              selectedItemColor: EcoTheme.emeraldPrimary,
+              unselectedItemColor: EcoTheme.textSecondary,
+              selectedLabelStyle: const TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 12,
+              ),
+              unselectedLabelStyle: const TextStyle(
+                fontWeight: FontWeight.w500,
+                fontSize: 12,
+              ),
+              onTap: (index) => setState(() => indiceActual = index),
+              items: itemsBarra,
+            ),
+          ),
+        );
+      },
     );
   }
 }
