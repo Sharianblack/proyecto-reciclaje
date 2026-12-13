@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../services/api_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/reciclar_tab.dart';
@@ -90,7 +91,10 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void cerrarSesion() {
+  Future<void> cerrarSesion() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('usuario_sesion');
+    if (!mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => const AuthScreen()),

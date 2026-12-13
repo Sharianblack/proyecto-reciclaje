@@ -44,6 +44,76 @@ class ApiService {
     };
   }
 
+  // VERIFICAR CÓDIGO DE CORREO
+  static Future verificarCorreo({
+    required String email,
+    required String codigo,
+  }) async {
+    final res = await http.post(
+      Uri.parse('$baseUrl/verificar-correo'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'email': email,
+        'codigo': codigo,
+      }),
+    );
+
+    return {
+      'statusCode': res.statusCode,
+      'data': jsonDecode(res.body),
+    };
+  }
+
+  // REENVIAR CÓDIGO DE VERIFICACIÓN
+  static Future reenviarCodigo(String email) async {
+    final res = await http.post(
+      Uri.parse('$baseUrl/reenviar-codigo'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'email': email}),
+    );
+
+    return {
+      'statusCode': res.statusCode,
+      'data': jsonDecode(res.body),
+    };
+  }
+
+  // SOLICITAR RECUPERACIÓN DE CONTRASEÑA
+  static Future solicitarRecuperacion(String email) async {
+    final res = await http.post(
+      Uri.parse('$baseUrl/solicitar-recuperacion'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'email': email}),
+    );
+
+    return {
+      'statusCode': res.statusCode,
+      'data': jsonDecode(res.body),
+    };
+  }
+
+  // RESTABLECER CONTRASEÑA CON CÓDIGO
+  static Future restablecerPassword({
+    required String email,
+    required String codigo,
+    required String nuevaPassword,
+  }) async {
+    final res = await http.post(
+      Uri.parse('$baseUrl/restablecer-password'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        'email': email,
+        'codigo': codigo,
+        'nuevaPassword': nuevaPassword,
+      }),
+    );
+
+    return {
+      'statusCode': res.statusCode,
+      'data': jsonDecode(res.body),
+    };
+  }
+
   // OBTENER INFORMACIÓN DEL CIUDADANO
   static Future obtenerCiudadano(int idCiudadano) async {
     final res = await http.get(
