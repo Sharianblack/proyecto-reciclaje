@@ -1,0 +1,383 @@
+--
+-- PostgreSQL database dump
+--
+
+\restrict USwhGAZMOm5Gba0zHaDbEaRJS0cHuVCGIdcqo2W895mAflqkRPqfPi8ne6M88a1
+
+-- Dumped from database version 18.6
+-- Dumped by pg_dump version 18.6
+
+-- Started on 2026-11-11 02:48:58
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- TOC entry 220 (class 1259 OID 16387)
+-- Name: ciudadanos; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.ciudadanos (
+    id_ciudadano integer NOT NULL,
+    nombre character varying(100) NOT NULL,
+    email character varying(100) NOT NULL,
+    eco_puntos_acumulados integer DEFAULT 0
+);
+
+
+ALTER TABLE public.ciudadanos OWNER TO postgres;
+
+--
+-- TOC entry 219 (class 1259 OID 16386)
+-- Name: ciudadanos_id_ciudadano_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.ciudadanos_id_ciudadano_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.ciudadanos_id_ciudadano_seq OWNER TO postgres;
+
+--
+-- TOC entry 5051 (class 0 OID 0)
+-- Dependencies: 219
+-- Name: ciudadanos_id_ciudadano_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.ciudadanos_id_ciudadano_seq OWNED BY public.ciudadanos.id_ciudadano;
+
+
+--
+-- TOC entry 224 (class 1259 OID 16410)
+-- Name: entregas_reciclaje; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.entregas_reciclaje (
+    id_entrega integer NOT NULL,
+    id_ciudadano integer,
+    id_acopio integer,
+    tipo_material character varying(50),
+    peso_kg numeric(5,2),
+    puntos_ganados integer,
+    codigo_qr_seguro character varying(255),
+    fecha_entrega timestamp without time zone DEFAULT CURRENT_TIMESTAMP
+);
+
+
+ALTER TABLE public.entregas_reciclaje OWNER TO postgres;
+
+--
+-- TOC entry 223 (class 1259 OID 16409)
+-- Name: entregas_reciclaje_id_entrega_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.entregas_reciclaje_id_entrega_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.entregas_reciclaje_id_entrega_seq OWNER TO postgres;
+
+--
+-- TOC entry 5052 (class 0 OID 0)
+-- Dependencies: 223
+-- Name: entregas_reciclaje_id_entrega_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.entregas_reciclaje_id_entrega_seq OWNED BY public.entregas_reciclaje.id_entrega;
+
+
+--
+-- TOC entry 226 (class 1259 OID 16431)
+-- Name: negocios_locales; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.negocios_locales (
+    id_negocio integer NOT NULL,
+    nombre_negocio character varying(100) NOT NULL,
+    recompensa_ofrecida character varying(200),
+    costo_en_puntos integer NOT NULL
+);
+
+
+ALTER TABLE public.negocios_locales OWNER TO postgres;
+
+--
+-- TOC entry 225 (class 1259 OID 16430)
+-- Name: negocios_locales_id_negocio_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.negocios_locales_id_negocio_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.negocios_locales_id_negocio_seq OWNER TO postgres;
+
+--
+-- TOC entry 5053 (class 0 OID 0)
+-- Dependencies: 225
+-- Name: negocios_locales_id_negocio_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.negocios_locales_id_negocio_seq OWNED BY public.negocios_locales.id_negocio;
+
+
+--
+-- TOC entry 222 (class 1259 OID 16400)
+-- Name: puntos_acopio; Type: TABLE; Schema: public; Owner: postgres
+--
+
+CREATE TABLE public.puntos_acopio (
+    id_acopio integer NOT NULL,
+    nombre_lugar character varying(100) NOT NULL,
+    direccion character varying(200) NOT NULL
+);
+
+
+ALTER TABLE public.puntos_acopio OWNER TO postgres;
+
+--
+-- TOC entry 221 (class 1259 OID 16399)
+-- Name: puntos_acopio_id_acopio_seq; Type: SEQUENCE; Schema: public; Owner: postgres
+--
+
+CREATE SEQUENCE public.puntos_acopio_id_acopio_seq
+    AS integer
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.puntos_acopio_id_acopio_seq OWNER TO postgres;
+
+--
+-- TOC entry 5054 (class 0 OID 0)
+-- Dependencies: 221
+-- Name: puntos_acopio_id_acopio_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: postgres
+--
+
+ALTER SEQUENCE public.puntos_acopio_id_acopio_seq OWNED BY public.puntos_acopio.id_acopio;
+
+
+--
+-- TOC entry 4871 (class 2604 OID 16390)
+-- Name: ciudadanos id_ciudadano; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.ciudadanos ALTER COLUMN id_ciudadano SET DEFAULT nextval('public.ciudadanos_id_ciudadano_seq'::regclass);
+
+
+--
+-- TOC entry 4874 (class 2604 OID 16413)
+-- Name: entregas_reciclaje id_entrega; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.entregas_reciclaje ALTER COLUMN id_entrega SET DEFAULT nextval('public.entregas_reciclaje_id_entrega_seq'::regclass);
+
+
+--
+-- TOC entry 4876 (class 2604 OID 16434)
+-- Name: negocios_locales id_negocio; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.negocios_locales ALTER COLUMN id_negocio SET DEFAULT nextval('public.negocios_locales_id_negocio_seq'::regclass);
+
+
+--
+-- TOC entry 4873 (class 2604 OID 16403)
+-- Name: puntos_acopio id_acopio; Type: DEFAULT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.puntos_acopio ALTER COLUMN id_acopio SET DEFAULT nextval('public.puntos_acopio_id_acopio_seq'::regclass);
+
+
+--
+-- TOC entry 5039 (class 0 OID 16387)
+-- Dependencies: 220
+-- Data for Name: ciudadanos; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.ciudadanos (id_ciudadano, nombre, email, eco_puntos_acumulados) FROM stdin;
+1	Sharian	correo@ejemplo.com	150
+\.
+
+
+--
+-- TOC entry 5043 (class 0 OID 16410)
+-- Dependencies: 224
+-- Data for Name: entregas_reciclaje; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.entregas_reciclaje (id_entrega, id_ciudadano, id_acopio, tipo_material, peso_kg, puntos_ganados, codigo_qr_seguro, fecha_entrega) FROM stdin;
+1	1	1	Plástico PET	2.50	50	QR_DEMO_1794375319505	2026-11-11 00:35:19.551075
+2	1	1	Plástico PET	2.50	50	QR_DEMO_1794375963601	2026-11-11 00:46:03.643041
+3	1	1	Plástico PET	2.50	50	QR_DEMO_1794377105595	2026-11-11 01:05:05.632198
+\.
+
+
+--
+-- TOC entry 5045 (class 0 OID 16431)
+-- Dependencies: 226
+-- Data for Name: negocios_locales; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.negocios_locales (id_negocio, nombre_negocio, recompensa_ofrecida, costo_en_puntos) FROM stdin;
+\.
+
+
+--
+-- TOC entry 5041 (class 0 OID 16400)
+-- Dependencies: 222
+-- Data for Name: puntos_acopio; Type: TABLE DATA; Schema: public; Owner: postgres
+--
+
+COPY public.puntos_acopio (id_acopio, nombre_lugar, direccion) FROM stdin;
+1	Acopio Central	Centro Histórico
+\.
+
+
+--
+-- TOC entry 5055 (class 0 OID 0)
+-- Dependencies: 219
+-- Name: ciudadanos_id_ciudadano_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.ciudadanos_id_ciudadano_seq', 1, true);
+
+
+--
+-- TOC entry 5056 (class 0 OID 0)
+-- Dependencies: 223
+-- Name: entregas_reciclaje_id_entrega_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.entregas_reciclaje_id_entrega_seq', 3, true);
+
+
+--
+-- TOC entry 5057 (class 0 OID 0)
+-- Dependencies: 225
+-- Name: negocios_locales_id_negocio_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.negocios_locales_id_negocio_seq', 1, false);
+
+
+--
+-- TOC entry 5058 (class 0 OID 0)
+-- Dependencies: 221
+-- Name: puntos_acopio_id_acopio_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
+--
+
+SELECT pg_catalog.setval('public.puntos_acopio_id_acopio_seq', 1, true);
+
+
+--
+-- TOC entry 4878 (class 2606 OID 16398)
+-- Name: ciudadanos ciudadanos_email_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.ciudadanos
+    ADD CONSTRAINT ciudadanos_email_key UNIQUE (email);
+
+
+--
+-- TOC entry 4880 (class 2606 OID 16396)
+-- Name: ciudadanos ciudadanos_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.ciudadanos
+    ADD CONSTRAINT ciudadanos_pkey PRIMARY KEY (id_ciudadano);
+
+
+--
+-- TOC entry 4884 (class 2606 OID 16419)
+-- Name: entregas_reciclaje entregas_reciclaje_codigo_qr_seguro_key; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.entregas_reciclaje
+    ADD CONSTRAINT entregas_reciclaje_codigo_qr_seguro_key UNIQUE (codigo_qr_seguro);
+
+
+--
+-- TOC entry 4886 (class 2606 OID 16417)
+-- Name: entregas_reciclaje entregas_reciclaje_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.entregas_reciclaje
+    ADD CONSTRAINT entregas_reciclaje_pkey PRIMARY KEY (id_entrega);
+
+
+--
+-- TOC entry 4888 (class 2606 OID 16439)
+-- Name: negocios_locales negocios_locales_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.negocios_locales
+    ADD CONSTRAINT negocios_locales_pkey PRIMARY KEY (id_negocio);
+
+
+--
+-- TOC entry 4882 (class 2606 OID 16408)
+-- Name: puntos_acopio puntos_acopio_pkey; Type: CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.puntos_acopio
+    ADD CONSTRAINT puntos_acopio_pkey PRIMARY KEY (id_acopio);
+
+
+--
+-- TOC entry 4889 (class 2606 OID 16425)
+-- Name: entregas_reciclaje entregas_reciclaje_id_acopio_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.entregas_reciclaje
+    ADD CONSTRAINT entregas_reciclaje_id_acopio_fkey FOREIGN KEY (id_acopio) REFERENCES public.puntos_acopio(id_acopio);
+
+
+--
+-- TOC entry 4890 (class 2606 OID 16420)
+-- Name: entregas_reciclaje entregas_reciclaje_id_ciudadano_fkey; Type: FK CONSTRAINT; Schema: public; Owner: postgres
+--
+
+ALTER TABLE ONLY public.entregas_reciclaje
+    ADD CONSTRAINT entregas_reciclaje_id_ciudadano_fkey FOREIGN KEY (id_ciudadano) REFERENCES public.ciudadanos(id_ciudadano);
+
+
+-- Completed on 2026-11-11 02:48:58
+
+--
+-- PostgreSQL database dump complete
+--
+
+\unrestrict USwhGAZMOm5Gba0zHaDbEaRJS0cHuVCGIdcqo2W895mAflqkRPqfPi8ne6M88a1
+

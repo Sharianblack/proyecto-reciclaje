@@ -1,0 +1,17 @@
+{
+  "name": "express-reciclaje",
+  "version": "1.0.0",
+  "description": "Servidor basico Express para reciclaje",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^4.21.2",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4"
+  }
+}
